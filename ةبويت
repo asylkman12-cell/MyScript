@@ -1,0 +1,116 @@
+-- N60 | Attached Side Menu with Toggle Button
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hum = c:WaitForChild("Humanoid")
+end)
+
+-- GUI
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "N60"
+gui.ResetOnSpawn = false
+
+-- Eye Button
+local eye = Instance.new("TextButton", gui)
+eye.Size = UDim2.new(0,36,0,36)
+eye.Position = UDim2.new(0,15,0.5,-90)
+eye.Text = "👁️"
+eye.BackgroundColor3 = Color3.fromRGB(20,20,20)
+eye.TextColor3 = Color3.fromRGB(255,255,255)
+Instance.new("UICorner", eye).CornerRadius = UDim.new(0,6)
+
+-- Main Frame
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,160,0,190)
+main.Position = UDim2.new(0.4,-80,0.5,-95)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,8)
+
+-- Title
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,26)
+title.BackgroundTransparency = 1
+title.Text = "🖤 N60"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 16
+
+-- Button creator
+local function btn(parent,text,y)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,-12,0,24)
+	b.Position = UDim2.new(0,6,0,y)
+	b.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	b.TextColor3 = Color3.fromRGB(255,255,255)
+	b.Font = Enum.Font.SourceSans
+	b.TextSize = 14
+	b.Text = text
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	return b
+end
+
+-- Tool
+local STEP = 0.25
+local function getTool()
+	for _,v in pairs(char:GetChildren()) do
+		if v:IsA("Tool") then return v end
+	end
+end
+local function moveTool(x,y,z)
+	local t = getTool()
+	if t then t.Grip = t.Grip * CFrame.new(x,y,z) end
+end
+
+local y = 30
+btn(main,"⬆️ Up",y).MouseButton1Click:Connect(function() moveTool(0,STEP,0) end); y+=26
+btn(main,"⬇️ Down",y).MouseButton1Click:Connect(function() moveTool(0,-STEP,0) end); y+=26
+btn(main,"⬅️ Left",y).MouseButton1Click:Connect(function() moveTool(STEP,0,0) end); y+=26
+btn(main,"➡️ Right",y).MouseButton1Click:Connect(function() moveTool(-STEP,0,0) end); y+=26
+btn(main,"♻️ Reset Grip",y).MouseButton1Click:Connect(function()
+	local t = getTool()
+	if t then t.Grip = CFrame.new() end
+end); y+=28
+
+-- Toggle Side Menu Button
+local toggleSide = btn(main,"⚙️ Options ▶",y)
+
+-- Side Menu (ملزوقة)
+local side = Instance.new("Frame", gui)
+side.Size = UDim2.new(0,150,0,190)
+side.BackgroundColor3 = Color3.fromRGB(30,30,30)
+side.Visible = false
+Instance.new("UICorner", side).CornerRadius = UDim.new(0,8)
+
+-- Side buttons
+local sy = 30
+btn(side,"⚡ Speed +",sy).MouseButton1Click:Connect(function() hum.WalkSpeed += 5 end); sy+=26
+btn(side,"🦘 Jump +",sy).MouseButton1Click:Connect(function() hum.JumpPower += 7 end); sy+=26
+btn(side,"🛑 Reset Speed",sy).MouseButton1Click:Connect(function()
+	hum.WalkSpeed = 16
+	hum.JumpPower = 50
+end); sy+=26
+btn(side,"🔄 Reset Character",sy).MouseButton1Click:Connect(function()
+	hum.Health = 0
+end)
+
+-- Attach side menu to main
+RunService.RenderStepped:Connect(function()
+	side.Position = main.Position + UDim2.new(0, main.Size.X.Offset + 6, 0, 0)
+end)
+
+toggleSide.MouseButton1Click:Connect(function()
+	side.Visible = not side.Visible
+end)
+
+eye.MouseButton1Click:Connect(function()
+	main.Visible = not main.Visible
+	side.Visible = false
+end)
